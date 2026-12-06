@@ -1,0 +1,16 @@
+diff --git a/init/init.cpp b/init/init.cpp
+index 35fc442..314dc9e 100644
+--- a/init/init.cpp
++++ b/init/init.cpp
+@@ -429,6 +429,11 @@ static int set_mmap_rnd_bits_action(const std::vector<std::string>& args)
+     LOG(ERROR) << "Unknown architecture";
+ #endif
+ 
++    if (ret == -1 && access("/proc/sys/vm/mmap_rnd_bits", F_OK) != 0) {
++        // NX513J: the 3.10 kernel has no ARCH_MMAP_RND_BITS; don't abort the recovery.
++        LOG(WARNING) << "mmap_rnd_bits not supported by the kernel, skipping";
++        ret = 0;
++    }
+     if (ret == -1) {
+         LOG(ERROR) << "Unable to set adequate mmap entropy value!";
+         security_failure();
